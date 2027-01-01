@@ -31,7 +31,11 @@ object WhatsAppBusiness {
             setPackage(PACKAGE)
             type = if (mimes.size == 1) mimes.first() else if (mimes.all { it.startsWith("image/") }) "image/*" else "*/*"
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files.map { it.first }))
-            if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text)
+            // نص لكل صورة (0.9): واتساب كان يكرر سطر الرصيد تحت كل الصور؛ الآن تحت الأخيرة فقط
+            if (text.isNotBlank()) {
+                val captions = ArrayList<CharSequence>(files.indices.map { if (it == files.lastIndex) text else "" })
+                putCharSequenceArrayListExtra(Intent.EXTRA_TEXT, captions)
+            }
             putExtra("jid", "$phoneDigits@s.whatsapp.net")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
